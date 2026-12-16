@@ -81,3 +81,16 @@ select{border:1px solid #c9d9d0;background:#fff;border-radius:8px;padding:0 12px
 .sort-indicator{font-size:11px;line-height:1;color:#879b96}
 .data-table th[aria-sort] .column-sort{color:var(--green-dark);background:#e8f3ef}
 .data-table th[aria-sort] .sort-indicator{color:var(--green-dark);font-size:9px}
+
+/* Keep league controls compact without sacrificing touch targets. */
+@media(max-width:780px){
+  .dash-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:10px;width:100%;min-width:0}
+  .dash-actions .team-select{min-width:0;width:100%}
+  .dash-actions .team-select select{min-width:0;max-width:none;width:100%;text-overflow:ellipsis}
+  .dash-actions .small-button{min-width:0;min-height:44px;padding:8px 11px;font-size:12px;white-space:nowrap}
+}
+@media(max-width:400px){
+  .dash-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .dash-actions .team-select{grid-column:1/-1}
+  .dash-actions .small-button{width:100%;white-space:normal}
+}
