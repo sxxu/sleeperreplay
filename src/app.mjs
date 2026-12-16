@@ -1,8 +1,11 @@
+import {inject} from '@vercel/analytics';
 import {get, findLeagues, loadLeague} from './api.mjs';
 import {analyze, num} from './analysis.mjs';
 import {makeReplay, loadInjuryData, injuryLuck} from './replay.mjs';
 import {executiveSummary, summaryText} from './summary.mjs';
 import {compareNumbers, sortNumericRows, winRate, sideExtreme} from './sort.mjs';
+
+inject();
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
