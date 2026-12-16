@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>SleeperReplay — football rewind</title>
+  <rect width="64" height="64" rx="11" fill="#B5EDD0"/>
+  <defs><clipPath id="ball"><path d="M4.5 32C12 19.5 21.5 14.5 32 14.5S52 19.5 59.5 32C52 44.5 42.5 49.5 32 49.5S12 44.5 4.5 32Z"/></clipPath></defs>
+  <path d="M4.5 32C12 19.5 21.5 14.5 32 14.5S52 19.5 59.5 32C52 44.5 42.5 49.5 32 49.5S12 44.5 4.5 32Z" fill="#12263A"/>
+  <path d="M16 21Q11 32 16 43M48 21Q53 32 48 43" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" clip-path="url(#ball)"/>
+  <path d="M30 24.2 20 32 30 39.8Q31 40.6 31 39.1V24.9Q31 23.4 30 24.2ZM42 24.2 32 32 42 39.8Q43 40.6 43 39.1V24.9Q43 23.4 42 24.2Z" fill="#fff"/>
+</svg>
