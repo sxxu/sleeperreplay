@@ -84,14 +84,14 @@ function sortControl(options,label='Sort by'){
   return '<label class="subtle">'+esc(label)+' <select class="sort-select" id="sort-select">'+options.map(([k,v])=>'<option value="'+esc(k)+'" '+(sortMode===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>';
 }
 function renderExecutiveSummary(summary){
-  return '<section class="executive-summary" id="executive-summary" aria-labelledby="summary-title"><div class="summary-heading"><div><h3 id="summary-title">Executive summary</h3><p>'+esc(summary.league+' · '+summary.season+' · '+summary.period)+'</p></div><button class="summary-copy" id="copy-summary" type="button" aria-label="Copy executive summary">Copy summary</button></div><div class="summary-grid">'+summary.tiles.map(t=>'<article class="summary-tile '+esc(t.key)+'"><div class="summary-label">'+esc(t.label)+'</div><div class="summary-team">'+(t.teams.length?t.teams.map(esc).join('<span class="summary-tie"> / </span>'):'Not available')+'</div><div class="summary-value">'+esc(t.value)+'</div><div class="summary-detail">'+esc(t.detail)+'</div></article>').join('')+'</div><div class="summary-foot"><span>SleeperReplay</span><span>Regular-season results · injury impact is estimated</span></div><div id="summary-copy-status" class="sr-only" role="status"></div><div id="summary-copy-fallback" hidden></div></section>';
+  return '<section class="executive-summary" id="executive-summary" aria-labelledby="summary-title"><div class="summary-heading"><div><h3 id="summary-title">Summary</h3><p>'+esc(summary.league+' · '+summary.season+' · '+summary.period)+'</p></div><button class="summary-copy" id="copy-summary" type="button" aria-label="Copy summary">Copy summary</button></div><div class="summary-grid">'+summary.tiles.map(t=>'<article class="summary-tile '+esc(t.key)+'"><div class="summary-label">'+esc(t.label)+'</div><div class="summary-team">'+(t.teams.length?t.teams.map(esc).join('<span class="summary-tie"> / </span>'):'Not available')+'</div><div class="summary-value">'+esc(t.value)+'</div><div class="summary-detail">'+esc(t.detail)+'</div></article>').join('')+'</div><div class="summary-foot"><span>SleeperReplay</span><span>Regular-season results · injury impact is estimated</span></div><div id="summary-copy-status" class="sr-only" role="status"></div><div id="summary-copy-fallback" hidden></div></section>';
 }
 async function copyExecutiveSummary(summary){
   const button=$('copy-summary'),status=$('summary-copy-status'),fallback=$('summary-copy-fallback');
   try{
     await navigator.clipboard.writeText(summaryText(summary));
     button.textContent='Copied!';
-    status.textContent='Executive summary copied.';
+    status.textContent='Summary copied.';
     fallback.hidden=true;
     setTimeout(()=>{if(button.isConnected)button.textContent='Copy summary';},1800);
   }catch{

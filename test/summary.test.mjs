@@ -20,8 +20,12 @@ const fixture = ()=>({
 test('summary selects four league-wide leaders using realized net trade points',()=>{
   const summary=executiveSummary(fixture());
   assert.deepEqual(summary.tiles.map(t=>[t.teams[0],t.value]),[['Team A','+1.10 wins'],['Team C','40.0 pts'],['Team C','+18.0 pts'],['Team B','30.0 pts']]);
-  assert.match(summaryText(summary),/Example league · 2026 · Weeks 1–3/);
-  assert.match(summaryText(summary),/Starter points received minus sent/);
+  assert.equal(summaryText(summary),[
+    'Luckiest matchup schedule: Team A — +1.10 wins (vs. expected wins from weekly scoring)',
+    'Worst injury luck: Team C — 40.0 pts (Estimated points at risk from injuries)',
+    'Most net points from trades: Team C — +18.0 pts (Starter points received minus sent)',
+    'Best waiver performance: Team B — 30.0 pts (Starter points from waiver / free-agent adds)'
+  ].join('\n'));
 });
 test('ties are shared rather than broken by standings',()=>{
   const f=fixture();f.standings[1].luck=1.1;

@@ -47,12 +47,5 @@ export function executiveSummary(model) {
 }
 
 export function summaryText(summary) {
-  return [
-    summary.league+' · '+[summary.season,summary.period].filter(Boolean).join(' · '),
-    'Executive summary',
-    '',
-    ...summary.tiles.map(t=>t.label+': '+(t.teams.length?t.teams.join(' / ')+' — '+t.value+' ('+t.detail+')':t.detail)),
-    '',
-    'SleeperReplay · Regular season'
-  ].join('\n');
+  return summary.tiles.map(t=>t.label+': '+(t.teams.length?t.teams.join(' / ')+' — '+t.value+' ('+t.detail+')':t.detail)).join('\n');
 }
