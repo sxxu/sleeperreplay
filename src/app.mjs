@@ -1,11 +1,9 @@
-import {inject} from '@vercel/analytics';
 import {get, findLeagues, loadLeague} from './api.mjs';
 import {analyze, num} from './analysis.mjs';
 import {makeReplay, loadInjuryData, injuryLuck} from './replay.mjs';
 import {executiveSummary, summaryText} from './summary.mjs';
 import {compareNumbers, sortNumericRows, winRate, sideExtreme} from './sort.mjs';
 
-inject();
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,10 +21,10 @@ const q=new URLSearchParams(location.search);
 const seasonSel=$('season');
 const nowYear=new Date().getFullYear();
 const defaultSeason=String(nowYear);
+let seasonTouched=false;
 function years(current){seasonSel.innerHTML=Array.from({length:Math.max(1,current-2016)},(_,i)=>current-i).map(y=>'<option value="'+y+'">'+y+'</option>').join('');}
 years(nowYear+1);seasonSel.value=q.get('season')||defaultSeason;
 if(!seasonSel.value)seasonSel.value=defaultSeason;
-get('/state/nfl').then(s=>{if(!q.has('season')&&!currentUser){years(Math.max(Number(s.season),nowYear));seasonSel.value=s.season;}}).catch(()=>{});
 const myId=()=>model?.standings.find(t=>t.ownerId===String(currentUser?.user_id))?.id;
 const teamName=id=>model?.team.get(String(id))?.name||'Team '+id;
 const playerName=id=>model.player(id).name;
@@ -62,6 +60,11 @@ async function search(username, season, autoLeague=null){
   finally{if(id===request||currentUser)$('search-button').disabled=false;}
 }
 $('search-form').addEventListener('submit',e=>{e.preventDefault();search($('username').value,seasonSel.value);});
+seasonSel.addEventListener('change',()=>{
+  seasonTouched=true;
+  const username=$('username').value.trim();
+  if(username)search(username,seasonSel.value);
+});
 async function selectLeague(id){
   const target=leagues.find(l=>l.league_id===id);if(!target)return;
   const token=++request;
@@ -252,4 +255,16 @@ function renderTab(){
 $('methodology').innerHTML='<h2>How the numbers work</h2><details open><summary>Schedule luck</summary><p>For each completed head-to-head week, expected wins are the fraction of other league teams that the manager would have beaten, with half credit for ties. Actual wins minus expected wins measures schedule luck. All-play rank is based on all-play winning percentage. H2H ranks use winning percentage then points for; league-specific divisions, median games, commissioner seeding and playoff outcomes are not simulated.</p></details><details><summary>Draft returns</summary><p>Starter points are credited to the team that drafted a player during weeks when Sleeper records that player as a starter and the draft is their most recent acquisition on that roster. Draft rank gain compares draft capital (auction price or snake pick) to league-observed weekly fantasy production for the same draft class. Players with no observed scores are excluded from rank gain. Missing unrostered weeks, positional scarcity and injury context are not imputed.</p></details><details><summary>Trade outcomes</summary><p>Received points are actual starter points recorded after the acquisition; sent points are the same points credited to the destination manager. A later trade or reacquisition creates a new stint. This is descriptive realized production, not causal lineup lift, ROS projections, dynasty market value or estimated wins. Pick and FAAB transfers are shown but not scored.</p></details><details><summary>Injury burden & counterfactuals</summary><p>Injury reports are not a complete game participation record. Estimated points at risk use observed healthy points and starter rate, not points actually lost; unknown healthy history is excluded. Sources: <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (CC BY 4.0), weekly reports and recent roster reserve snapshots. Trade replay uses a prior-week lineup rule on actual and reversed weekly rosters, then applies modeled score differences to actual matchup results. This holds the schedule, waivers and drops fixed; later dependent decisions are not reimagined. It excludes future dynasty pick value and is not an exact alternative universe.</p></details><details><summary>Waivers and attribution</summary><p>Completed waiver and free-agent additions count toward acquisitions; failed claims do not. Sleeper’s transaction leg and timestamp order, plus actual weekly starter snapshots, determine acquisition attribution. Midweek moves, historical commissioner changes, co-owned teams, missing transactions and old dynasty carryovers can be ambiguous. Unattributed starts fall into inherited/unknown or other. Points overrides may differ from individual starter totals.</p></details><details><summary>Data and coverage</summary><p>All analysis is computed in your browser from Sleeper’s public read-only API. League-specific scoring is already reflected in recorded weekly points. Only completed regular-season weeks are included. No login or external valuation is required. Optional public injury snapshots are bundled from nflverse (CC BY 4.0); the injury view explains coverage and source. We do not upload your results. This is an unofficial, non-commercial MVP.</p></details>';
 $('methodology').hidden=false;
 $('method-link').onclick=()=>{$('methodology').scrollIntoView({behavior:'smooth'});};
-if(q.get('username')){$('username').value=q.get('username');search(q.get('username'),seasonSel.value,q.get('league'));}
+if(q.get('username'))$('username').value=q.get('username');
+async function initializeSeason(){
+  // Prefer Sleeper’s active NFL season when no season is specified. Never let a
+  // delayed state response overwrite a user's selection or an in-flight search.
+  if(!q.has('season')){
+    const state=await Promise.race([get('/state/nfl').catch(()=>null),new Promise(resolve=>setTimeout(()=>resolve(null),1500))]);
+    if(request!==0||seasonTouched)return;
+    const active=Number(state?.season);
+    if(Number.isInteger(active)&&active>=2017&&active<=nowYear+1){years(Math.max(nowYear+1,active));seasonSel.value=String(active);}
+  }
+  if(request===0&&!seasonTouched&&q.get('username'))search($('username').value,seasonSel.value,q.get('league'));
+}
+initializeSeason();
