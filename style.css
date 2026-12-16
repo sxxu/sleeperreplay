@@ -14,7 +14,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 [hidden]{display:none!important}.topbar{background:var(--deep);color:white;border-bottom:1px solid #334858}
 .nav-inner{max-width:1220px;margin:auto;padding:15px 28px;display:flex;justify-content:space-between;align-items:center}
 .brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:21px;letter-spacing:-.8px}
-.brand-mark{background:#b5edd0;color:#163a32;width:33px;height:33px;display:grid;place-content:center;border-radius:9px;font-size:27px;font-weight:800;line-height:1}
+.brand-mark{display:block;flex:none;width:33px;height:33px}
 .brand-accent{color:#b5edd0}.nav-links{display:flex;align-items:center;gap:24px;font-size:13px;color:#c8d8df}
 .nav-links a:hover{text-decoration:underline}.shell{max-width:1220px;width:100%;margin:0 auto;padding:28px;flex:1}
 .lookup{background:linear-gradient(112deg,#e8f4ec 0%,#f9fcf8 100%);border:1px solid #d5e6dc;padding:34px 36px;border-radius:16px}
