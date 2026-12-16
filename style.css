@@ -72,3 +72,12 @@ select{border:1px solid #c9d9d0;background:#fff;border-radius:8px;padding:0 12px
 #summary-copy-fallback textarea{display:block;margin-top:6px;width:100%;min-height:220px;font:inherit;border:1px solid #c9d9d0;border-radius:8px;padding:10px;resize:vertical;color:#142a3a}
 @media(max-width:900px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.executive-summary{padding:14px 11px 10px}.summary-grid{gap:8px}.summary-tile{padding:10px 9px;gap:6px}.summary-team{font-size:14px}.summary-value{font-size:24px}.summary-label{font-size:10px;letter-spacing:.025em}.summary-detail{font-size:10px;min-height:28px}.summary-heading h3{font-size:18px}.summary-heading p{font-size:11px}.summary-copy{padding:8px 10px;font-size:11px}.summary-foot{font-size:9px;line-height:1.35}}
+
+/* Numeric columns retain an accessible, keyboard-operable sort control. */
+.data-table th.sortable-header{padding:0}
+.column-sort{border:0;background:transparent;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 13px;white-space:nowrap;cursor:pointer}
+.column-sort:hover,.column-sort:focus-visible{background:#e8f3ef;color:var(--green-dark)}
+.column-sort:focus-visible{outline-offset:-3px}
+.sort-indicator{font-size:11px;line-height:1;color:#879b96}
+.data-table th[aria-sort] .column-sort{color:var(--green-dark);background:#e8f3ef}
+.data-table th[aria-sort] .sort-indicator{color:var(--green-dark);font-size:9px}
