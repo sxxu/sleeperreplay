@@ -1,3 +1,4 @@
+import {openStoryExport} from './story.mjs';
 import {get, findLeagues, loadLeague} from './api.mjs';
 import {analyze, num} from './analysis.mjs';
 import {makeReplay, loadInjuryData, injuryLuck} from './replay.mjs';
@@ -147,8 +148,9 @@ function renderDashboard(){
   const summary=executiveSummary(model);
   const tabs=[['overview','Luck & season'],['injury','Injuries'],['draft','Draft'],['trades','Trades'],['replay','No-trade replay'],['waivers','Waivers']];
   $('dashboard').hidden=false;
-  $('dashboard').innerHTML='<div class="dashboard-head"><div><h2>'+esc(l.name.trim())+'</h2><div class="subtle">'+esc(l.season+' · '+format(l)+' · '+qb(l)+' · '+scoring(l)+(ws.length?' · Regular season: W'+ws[0]+'–'+ws.at(-1):' · No completed weeks'))+'</div></div><div class="dash-actions"><div class="field team-select"><label for="team-select">View team</label><select id="team-select"><option value="all">All teams</option>'+model.standings.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===teamFilter?'selected':'')+'>'+esc(t.name)+(t.id===myId()?' (you)':'')+'</option>').join('')+'</select></div><button class="small-button" id="share-button">Copy link</button></div></div>'+renderExecutiveSummary(summary)+'<div class="tabs" role="tablist" aria-label="Analysis sections">'+tabs.map(([k,v])=>'<button class="tab '+(tab===k?'active':'')+'" role="tab" aria-selected="'+(tab===k)+'" data-tab="'+k+'">'+v+'</button>').join('')+'</div><div id="tab-content" role="tabpanel"></div>';
+  $('dashboard').innerHTML='<div class="dashboard-head"><div><h2>'+esc(l.name.trim())+'</h2><div class="subtle">'+esc(l.season+' · '+format(l)+' · '+qb(l)+' · '+scoring(l)+(ws.length?' · Regular season: W'+ws[0]+'–'+ws.at(-1):' · No completed weeks'))+'</div></div><div class="dash-actions"><div class="field team-select"><label for="team-select">View team</label><select id="team-select"><option value="all">All teams</option>'+model.standings.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===teamFilter?'selected':'')+'>'+esc(t.name)+(t.id===myId()?' (you)':'')+'</option>').join('')+'</select></div><button class="small-button" id="story-button">Export story</button><button class="small-button" id="share-button">Copy link</button></div></div>'+renderExecutiveSummary(summary)+'<div class="tabs" role="tablist" aria-label="Analysis sections">'+tabs.map(([k,v])=>'<button class="tab '+(tab===k?'active':'')+'" role="tab" aria-selected="'+(tab===k)+'" data-tab="'+k+'">'+v+'</button>').join('')+'</div><div id="tab-content" role="tabpanel"></div>';
   if(!model.catalogAvailable)$('tab-content').insertAdjacentHTML('beforebegin','<div class="warn">Player directory unavailable. Some players may appear as IDs; scores are unchanged.</div>');
+  $('story-button').onclick=()=>openStoryExport(model,tab);
   $('copy-summary').onclick=()=>copyExecutiveSummary(summary);
   $('team-select').value=teamFilter;
   $('team-select').onchange=e=>{teamFilter=e.target.value;renderTab();};
