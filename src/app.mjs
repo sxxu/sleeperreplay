@@ -1,6 +1,7 @@
 import {get, findLeagues, loadLeague} from './api.mjs';
 import {analyze, num} from './analysis.mjs';
 import {makeReplay, loadInjuryData, injuryLuck} from './replay.mjs';
+import {executiveSummary, summaryText} from './summary.mjs';
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -82,14 +83,35 @@ function table(headers,rows){
 function sortControl(options,label='Sort by'){
   return '<label class="subtle">'+esc(label)+' <select class="sort-select" id="sort-select">'+options.map(([k,v])=>'<option value="'+esc(k)+'" '+(sortMode===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>';
 }
+function renderExecutiveSummary(summary){
+  return '<section class="executive-summary" id="executive-summary" aria-labelledby="summary-title"><div class="summary-heading"><div><h3 id="summary-title">Executive summary</h3><p>'+esc(summary.league+' · '+summary.season+' · '+summary.period)+'</p></div><button class="summary-copy" id="copy-summary" type="button" aria-label="Copy executive summary">Copy summary</button></div><div class="summary-grid">'+summary.tiles.map(t=>'<article class="summary-tile '+esc(t.key)+'"><div class="summary-label">'+esc(t.label)+'</div><div class="summary-team">'+(t.teams.length?t.teams.map(esc).join('<span class="summary-tie"> / </span>'):'Not available')+'</div><div class="summary-value">'+esc(t.value)+'</div><div class="summary-detail">'+esc(t.detail)+'</div></article>').join('')+'</div><div class="summary-foot"><span>SleeperReplay</span><span>Regular-season results · injury impact is estimated</span></div><div id="summary-copy-status" class="sr-only" role="status"></div><div id="summary-copy-fallback" hidden></div></section>';
+}
+async function copyExecutiveSummary(summary){
+  const button=$('copy-summary'),status=$('summary-copy-status'),fallback=$('summary-copy-fallback');
+  try{
+    await navigator.clipboard.writeText(summaryText(summary));
+    button.textContent='Copied!';
+    status.textContent='Executive summary copied.';
+    fallback.hidden=true;
+    setTimeout(()=>{if(button.isConnected)button.textContent='Copy summary';},1800);
+  }catch{
+    // The text remains selectable even when a browser blocks clipboard access.
+    fallback.hidden=false;
+    fallback.innerHTML='<label for="summary-copy-text">Select and copy the summary below:</label><textarea id="summary-copy-text" readonly></textarea>';
+    const field=$('summary-copy-text');field.value=summaryText(summary);field.focus();field.select();
+    status.textContent='Clipboard unavailable. Summary text selected for manual copying.';
+  }
+}
 function renderDashboard(){
   if(!model)return;
   const l=model.league;
   const ws=model.completedWeeks;
+  const summary=executiveSummary(model);
   const tabs=[['overview','Luck & season'],['injury','Injuries'],['draft','Draft'],['trades','Trades'],['replay','No-trade replay'],['waivers','Waivers']];
   $('dashboard').hidden=false;
-  $('dashboard').innerHTML='<div class="dashboard-head"><div><h2>'+esc(l.name.trim())+'</h2><div class="subtle">'+esc(l.season+' · '+format(l)+' · '+qb(l)+' · '+scoring(l)+(ws.length?' · Regular season: W'+ws[0]+'–'+ws.at(-1):' · No completed weeks'))+'</div></div><div class="dash-actions"><div class="field team-select"><label for="team-select">View team</label><select id="team-select"><option value="all">All teams</option>'+model.standings.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===teamFilter?'selected':'')+'>'+esc(t.name)+(t.id===myId()?' (you)':'')+'</option>').join('')+'</select></div><button class="small-button" id="share-button">Copy link</button></div></div><div class="tabs" role="tablist" aria-label="Analysis sections">'+tabs.map(([k,v])=>'<button class="tab '+(tab===k?'active':'')+'" role="tab" aria-selected="'+(tab===k)+'" data-tab="'+k+'">'+v+'</button>').join('')+'</div><div id="tab-content" role="tabpanel"></div>';
+  $('dashboard').innerHTML='<div class="dashboard-head"><div><h2>'+esc(l.name.trim())+'</h2><div class="subtle">'+esc(l.season+' · '+format(l)+' · '+qb(l)+' · '+scoring(l)+(ws.length?' · Regular season: W'+ws[0]+'–'+ws.at(-1):' · No completed weeks'))+'</div></div><div class="dash-actions"><div class="field team-select"><label for="team-select">View team</label><select id="team-select"><option value="all">All teams</option>'+model.standings.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===teamFilter?'selected':'')+'>'+esc(t.name)+(t.id===myId()?' (you)':'')+'</option>').join('')+'</select></div><button class="small-button" id="share-button">Copy link</button></div></div>'+renderExecutiveSummary(summary)+'<div class="tabs" role="tablist" aria-label="Analysis sections">'+tabs.map(([k,v])=>'<button class="tab '+(tab===k?'active':'')+'" role="tab" aria-selected="'+(tab===k)+'" data-tab="'+k+'">'+v+'</button>').join('')+'</div><div id="tab-content" role="tabpanel"></div>';
   if(!model.catalogAvailable)$('tab-content').insertAdjacentHTML('beforebegin','<div class="warn">Player directory unavailable. Some players may appear as IDs; scores are unchanged.</div>');
+  $('copy-summary').onclick=()=>copyExecutiveSummary(summary);
   $('team-select').value=teamFilter;
   $('team-select').onchange=e=>{teamFilter=e.target.value;renderTab();};
   $('share-button').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share-button').textContent='Copied!';}catch{$('share-button').textContent='Copy URL from address bar';}setTimeout(()=>{if($('share-button'))$('share-button').textContent='Copy link';},1500);};
