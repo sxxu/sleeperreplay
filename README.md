@@ -20,12 +20,14 @@ Open http://localhost:8000, enter any Sleeper username (with or without @) and c
 
 No environment variables. Shareable URLs use `?username=...&season=...&league=...`.
 
-## MVP
+## MVP features
 
 - Discover a user's leagues for a selected season, including dynasty, keeper and redraft.
-- Overview: head-to-head standings, points for/against, all-play expected wins and schedule luck, schedule-neutral rank, weekly scoring trend, and the user's/team's scoring attribution.
+- Luck & season: actual record, expected wins, luck index, close results, injury burden and estimated record without trades.
 - Draft: snake/auction picks, price/pick number, realized starter points, observed league-wide player production, draft-capital versus production rank gain.
-- Trades: completed deals, all sides, submitted assets, destination starter points, outgoing starter points, realized point differential; traded picks and FAAB shown (not valued).
+- Trades: completed deals, all sides, actual starter returns and estimated score/record changes if a trade were reversed; traded picks and FAAB shown (not valued).
+- No-trade replay: estimated alternate standings with actual schedules and recorded non-trade moves.
+- Injury analysis: documented unavailable player-weeks and estimated injury burden using public snapshots.
 - Waivers: successful waiver/free-agent acquisitions, player additions/drops, bid, realized starter points, manager leaderboard.
 - Filter by manager and sort the tables. Mobile layouts, loading/error states and share links.
 
@@ -63,7 +65,7 @@ Failed waiver claims are ignored; FAAB uses recorded successful bid amounts, not
 
 Historical transaction timing can differ from kickoff/lineup lock; midweek deals, pre-draft keepers, commissioner moves, past-season dynasty holdings, changes in ownership, and incomplete logs can make attribution ambiguous. Unclassified starter points are grouped as inherited/unknown. Commissioner-adjusted game totals may differ from attribution totals. We do not infer injuries from zero scores.
 
-### What is deliberately not in v0.1
+### What was deliberately not in v0.1 (historical context)
 
 - No-trade / no-waiver counterfactual standings: would require a transaction replay with legal roster ownership, downstream dependencies, available player stats and an explicit lineup policy.
 - True draft ROI versus preseason projections or auction expected values.
@@ -71,7 +73,7 @@ Historical transaction timing can differ from kickoff/lineup lock; midweek deals
 - Exact archived projection snapshots and injury/snap-share adjustment.
 - LLM-generated commentary or weekly alerts.
 
-These are the next layers. Keep descriptive outcomes separate from causal estimates and never use future performance as if it were a contemporaneous forecast.
+v0.2 adds constrained trade replays and historical injury reporting; the other items remain future work. Keep descriptive outcomes separate from causal estimates and never use future performance as if it were a contemporaneous forecast.
 
 ## Verification
 
@@ -80,3 +82,11 @@ These are the next layers. Keep descriptive outcomes separate from causal estima
 ## Privacy and licensing
 
 This is an unofficial non-commercial tool. The browser calls Sleeper directly and holds data in memory; this project does not collect matchups, profile data or league identifiers in a database. URLs contain the chosen username and league ID; share only when intended. For API terms, see the [Sleeper API documentation](https://docs.sleeper.com/). Commercial use requires contacting Sleeper for licensing.
+
+## Season replay updates (v0.2)
+
+Overview prioritizes **Luck Index** (actual H2H wins minus schedule-neutral expected wins), close wins/losses and above-median losses / below-median wins. Draft awards adapt to auction or pick-order formats; value score compares same-position capital percentiles with observed season production, with minimum data coverage. Auction-only points per dollar is based on actual credited starts.
+
+**Trade Replay:** reverse selected trades on recorded weekly roster snapshots, in reverse chronological order. Reassign a transferred player only if still held by the receiving team; preserve recorded other acquisitions/drops. Select legal lineups for actual and restored rosters using the prior four observed games (position-median fallback; actual starters as tie-break), score both with actual week points, and add the difference to actual team score. Recompute the same H2H schedule. This estimates roster effects while controlling for the lineup policy; it does not re-simulate downstream decisions, playoff seeding, median games, future picks, or market value. One-trade effects are not additive. Missing scores are excluded, not imputed. The model uses historical weekly snapshots and pre-week form, not historical projections.
+
+**Injury burden:** bundled, compressed public data snapshots covering 2017–2026 from [nflverse injury reports](https://github.com/nflverse/nflverse-data/releases/tag/injuries), [weekly rosters](https://github.com/nflverse/nflverse-data/releases/tag/weekly_rosters), and [NFL schedule](https://github.com/nflverse/nfldata), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The project transforms these sources to per-week Out designations (2017+), and for 2024+ injury reserve/PUP designations on scheduled games; roster availability data can lag. Count only observed rostered player-weeks with zero/missing fantasy points and a documented designation. Estimated points at risk = healthy weekly fantasy-point average × healthy start rate × unavailable weeks. Requires two healthy observed weeks. This is not actual points lost or a complete injury history, and does not include midgame injuries with positive production. The source/coverage is displayed in the app; missing years are not scored. Refresh the snapshots with `python scripts/refresh_injuries.py --seasons 2026` (no dependencies). The data is a dated snapshot, not a live feed. No Sleeper league information is bundled.

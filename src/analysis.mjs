@@ -149,6 +149,12 @@ export function analyze(data) {
     const cost = averageRanks(subset,r=>d.type==='auction'?r.price:(r.pick>0?-r.pick:null));
     const value=averageRanks(subset,r=>r.observedPoints);
     for(const r of subset)if(cost.has(r)&&value.has(r)){r.capitalRank=cost.get(r);r.productionRank=value.get(r);r.rankGain=r.capitalRank-r.productionRank;}
+    for(const pos of unique(subset.map(r=>r.label.pos))){
+      const group=subset.filter(r=>r.label.pos===pos&&r.observedWeeks>=Math.min(4,completedWeeks.length));
+      if(group.length<3)continue;
+      const cr=averageRanks(group,r=>d.type==='auction'?r.price:(r.pick>0?-r.pick:null)),pr=averageRanks(group,r=>r.observedPoints);
+      for(const r of group)if(cr.has(r)&&pr.has(r))r.valueScore=(cr.get(r)-pr.get(r))/(group.length-1)*100;
+    }
   }
   for(const tx of allTrades) for(const s of tx.sides){
     s.pts=s.received.reduce((p,e)=>p+e.pts,0);
@@ -164,6 +170,10 @@ export function analyze(data) {
   for(const t of standings){
     t.actual=t.wins+.5*t.ties;
     t.luck=t.actual-t.h2hExpected;
+    t.closeWins=t.history.filter(w=>w.result===1&&w.points-w.opponent<=5).length;
+    t.closeLosses=t.history.filter(w=>w.result===0&&w.opponent-w.points<=5).length;
+    t.hardLosses=t.history.filter(w=>w.result===0&&w.expected>=.5).length;
+    t.softWins=t.history.filter(w=>w.result===1&&w.expected<.5).length;
     t.winPct=t.games?t.actual/t.games:0;
     t.allPlayPct=t.allPlayGames?t.allPlayWins/t.allPlayGames:0;
   }
