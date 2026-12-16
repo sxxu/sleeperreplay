@@ -22,25 +22,15 @@ export function executiveSummary(model) {
   const schedule=leader(standings.filter(t=>t.games>0),t=>t.luck);
   // Do not treat lack of a healthy-player baseline as an injury estimate.
   const injury=leader((model.injury?.teams||[]).filter(t=>t.estimatedWeeks>0),t=>t.burden);
-  // Net realized production, not the modeled counterfactual points from adding
-  // individual trade effects (which are not necessarily additive).
-  const tradeTotals=new Map(standings.map(t=>[String(t.id),{name:t.name,net:0,received:0,sent:0,active:false}]));
-  for(const trade of model.trades||[])for(const side of trade.sides||[]){
-    const t=tradeTotals.get(String(side.id));
-    if(!t)continue;
-    const received=num(side.pts),sent=num(side.sentPts);
-    if(received===null||sent===null)continue;
-    t.received+=received;t.sent+=sent;
-    t.net+=received-sent;
-    if((side.starts||0)>0 || received!==0 || sent!==0)t.active=true;
-  }
-  const trades=weeks.length?leader([...tradeTotals.values()].filter(t=>t.active),t=>t.net):null;
+  // Joint replay accounts for positional replacements and avoids summing overlapping trades.
+  const active=new Set((model.trades||[]).flatMap(t=>t.sides.map(s=>String(s.id))));
+  const trades=weeks.length?leader((model.replay?.all?.rows||[]).filter(t=>active.has(String(t.id))&&num(t.delta)!==null),t=>-t.delta):null;
   const waiverStarters=new Set((model.waivers||[]).filter(r=>r.starts>0).map(r=>String(r.teamId)));
   const waivers=weeks.length?leader(standings.filter(t=>waiverStarters.has(String(t.id))||t.waiverPts!==0&&num(t.waiverPts)!==null),t=>t.waiverPts):null;
   const tiles=[
     award('schedule','Luckiest matchup schedule',schedule,v=>signed(v,2)+' wins',()=> 'vs. expected wins from weekly scoring','No completed head-to-head matchups'),
     award('injury','Worst injury luck',injury,v=>number(v,1)+' pts',()=> 'Estimated points at risk from injuries',model.injury?'No injury-point estimates yet':'Injury data unavailable'),
-    award('trades','Most net points from trades',trades,v=>signed(v,1)+' pts',()=> 'Starter points received minus sent','No realized player-trade returns'),
+    award('trades','Most lineup points gained from trades',trades,v=>signed(v,1)+' pts',()=> 'Estimated lineup lift vs no league trades','No modeled player-trade returns'),
     award('waivers','Best waiver performance',waivers,v=>number(v,1)+' pts',()=> 'Starter points from waiver / free-agent adds','No completed waiver pickups with weekly results')
   ];
   return {league:String(model.league?.name||'League').trim(),season:String(model.league?.season||''),period:weeks.length?'Weeks '+weeks[0]+'–'+weeks.at(-1):'Preseason',tiles};
