@@ -3,11 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Replay your Sleeper fantasy football season. Explore draft returns, trades, waiver pickups, and schedule luck.">
+  <meta name="description" content="How lucky or unlucky was your fantasy football season? Analyze matchup luck, injuries, draft value, trade impact, waivers and no-trade replays on Sleeper.">
   <meta name="theme-color" content="#12263a">
-  <title>Sleeper Replay</title>
+  <title>Sleeper Replay | Fantasy Football Luck &amp; Season Analytics</title>
+  <link rel="canonical" href="https://sleeperreplay.vercel.app/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <!-- Social link previews: available directly in the HTML, without JavaScript. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sleeper Replay">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://sleeperreplay.vercel.app/">
+  <meta property="og:title" content="Sleeper Replay | Fantasy Football Luck &amp; Season Analytics">
+  <meta property="og:description" content="How lucky or unlucky was your fantasy football season? Analyze matchup luck, injuries, draft value, trade impact, waivers and no-trade replays on Sleeper.">
+  <meta property="og:image" content="https://sleeperreplay.vercel.app/social-icon.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="Sleeper Replay football rewind logo">
+  <meta property="og:image" content="https://sleeperreplay.vercel.app/social-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sleeper Replay: How lucky were you this season?">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sleeper Replay | Fantasy Football Luck &amp; Season Analytics">
+  <meta name="twitter:description" content="How lucky or unlucky was your fantasy football season? Analyze matchup luck, injuries, draft value, trade impact, waivers and no-trade replays on Sleeper.">
+  <meta name="twitter:image" content="https://sleeperreplay.vercel.app/social-preview.jpg">
+  <meta name="twitter:image:alt" content="Sleeper Replay: How lucky were you this season?">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://sleeperreplay.vercel.app/#website",
+        "name": "Sleeper Replay",
+        "alternateName": "SleeperReplay",
+        "url": "https://sleeperreplay.vercel.app/",
+        "description": "How lucky or unlucky was your fantasy football season? Analyze matchup luck, injuries, draft value, trade impact, waivers and no-trade replays on Sleeper."
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://sleeperreplay.vercel.app/#app",
+        "name": "Sleeper Replay",
+        "url": "https://sleeperreplay.vercel.app/",
+        "description": "How lucky or unlucky was your fantasy football season? Analyze matchup luck, injuries, draft value, trade impact, waivers and no-trade replays on Sleeper.",
+        "applicationCategory": "SportsApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "image": "https://sleeperreplay.vercel.app/social-preview.jpg",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": 0,
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Fantasy football matchup luck and expected wins",
+          "Injury burden and estimated points at risk",
+          "Draft value and actual team performance",
+          "Position-aware trade impact analysis",
+          "Waiver wire and free agent performance",
+          "No-trade season replay",
+          "Shareable season recap stories"
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="./favicon.ico">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="./social-icon.png">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./src/app.mjs"></script>
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -23,8 +91,8 @@
   <main class="shell">
     <section class="lookup" id="lookup">
       <div class="lookup-copy">
-        <h1>Replay your season.</h1>
-        <p>See where your draft hit, which trades paid off, and how much your schedule mattered.</p>
+        <h1>Replay your fantasy football season.</h1>
+        <p>How lucky or unlucky were you? Compare matchup luck, injury impact, draft value, trades and waiver pickups across your Sleeper league. Replay the season without trades to see what might have changed.</p>
       </div>
       <form id="search-form" class="search-form">
         <div class="field username-field"><label for="username">Sleeper username</label><div class="input-wrap"><span>@</span><input id="username" name="username" autocomplete="username" placeholder="your_username" required maxlength="64"></div></div>
