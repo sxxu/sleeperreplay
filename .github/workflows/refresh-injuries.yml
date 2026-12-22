@@ -1,0 +1,44 @@
+name: Refresh NFL injury data
+
+on:
+  schedule:
+    # Tuesday after Monday Night Football; Friday catches delayed source updates.
+    - cron: '23 14 * 9-12 2,5'
+    - cron: '23 14 * 1 2,5'
+  workflow_dispatch:
+    inputs:
+      season:
+        description: 'NFL season year (blank = current fantasy season)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-injuries
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Refresh and validate snapshot
+        env:
+          REQUESTED_SEASON: ${{ inputs.season }}
+        run: python3 scripts/refresh_injuries_safe.py
+      - name: Commit changed snapshot
+        run: |
+          git add data/injuries-*.json.gz
+          if git diff --cached --quiet; then
+            echo 'No injury data changed.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh NFL injury data'
+          git push origin HEAD:main
