@@ -1,10 +1,7 @@
 name: Refresh NFL injury data
 
 on:
-  schedule:
-    # Tuesday after Monday Night Football; Friday catches delayed source updates.
-    - cron: '23 14 * 9-12 2,5'
-    - cron: '23 14 * 1 2,5'
+  # Manual only to conserve GitHub Actions quota.
   workflow_dispatch:
     inputs:
       season:
