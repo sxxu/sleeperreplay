@@ -2,7 +2,7 @@
 
 ## Local development and verification
 
-`npm ci`, `npm test`, `npm run dev` (Python static server at localhost:8000). Verify summary, six tabs, manager sort/filter, season selector, sharing and mobile layout against synthetic or public league data. For injury refresh inspect `scripts/refresh_injuries_safe.py` and workflow arguments before running locally; validate season and snapshot diff, don't dispatch hosted Actions or change schedules automatically. Check static assets/social metadata after approved Vercel deployment; revert the commit if needed.
+`npm ci`, `npm test`, `npm run dev` (Python static server at localhost:8000). Verify summary, six tabs, manager sort/filter, season selector, sharing and mobile layout against synthetic or public league data. For injury refresh inspect `scripts/refresh_injuries_safe.py` and workflow arguments before running locally; validate season and snapshot diff, the workflow is manual-only and must not be dispatched or rescheduled without owner approval. Check static assets/social metadata after approved Vercel deployment; revert the commit if needed.
 
 ## Release and incident handling
 

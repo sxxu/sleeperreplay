@@ -1,12 +1,15 @@
 # Status — SleeperReplay
 
-Snapshot: 2026-12-23, reviewed repository main at `bb172e0467eb`. This is source/PR evidence, not a live production or device check. Refresh after substantial changes; do not infer deployment state from GitHub alone.
+Snapshot: 2026-12-23, reviewed repository main at `a15142f42618`. This is source/PR evidence, not a live production or device check. Refresh after substantial changes; do not infer deployment state from GitHub alone.
 
 ## Current state
 
-Recent main changes include position-aware trade replay, manager impact rankings, metadata/social previews and automated injury snapshot refresh. The workflow file still contains a scheduled trigger; GitHub reports the workflow is active (checked 2026-12-23); no workflow setting was changed. Last reviewed commit is a bot injury-data update.
+Recent main changes include position-aware trade replay, manager impact rankings, metadata/social previews and automated injury snapshot refresh. At the owner's request the scheduled trigger was removed from main on 2026-12-23; only manual workflow dispatch remains. The workflow source was read back and verified. Do not re-enable or dispatch without owner approval. Injury snapshots are dated and require a local or approved manual refresh.
 
 ## Recent main changes
+
+- `a15142f` Document manual-only injury refresh
+- `ce6fa38` Disable scheduled injury refresh
 
 - `bb172e0` Refresh NFL injury data
 - `2f882f6` Automate NFL injury snapshot refresh through Week 18
@@ -16,7 +19,7 @@ Recent main changes include position-aware trade replay, manager impact rankings
 
 ## Open pull requests at snapshot
 
-No open PRs returned at review time.
+Documentation PR #3 is open.
 
 ## Next session
 
