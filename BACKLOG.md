@@ -1,0 +1,11 @@
+# Backlog — SleeperReplay
+
+Initial triage 2026-12-23. Proposed priorities for owner review, not auto-authorized implementation. Reconcile current PRs/issue state before starting; avoid duplicate tickets. P0 = protect data/unblock release, P1 = next important work, P2 = follow-up.
+
+| ID | Priority | Outcome | Acceptance evidence |
+|---|---|---|---|
+| SLE-01 | Done | Disable scheduled injury refresh to conserve Actions quota. | [ce6fa38](https://github.com/sxxu/sleeperreplay/commit/ce6fa38a246f5d780b3054ed00ff88f707a33aee); verified manual-only trigger. |
+| SLE-02 | P1 | Protect season-selection, regular-season boundaries and Week 18 handling with deterministic fixtures. | Regression tests for cutoff, missing weeks and season change. |
+| SLE-03 | P2 | Expand trades/no-trade replay and injury source validation. | Replay checks preserve positions, attribution and source freshness; explain limitations. |
+
+For new items record owner goal, priority, acceptance checks and dependencies; mark done only with a linked change and verification. Keep the active list short; use GitHub issues/PRs for detailed history.
